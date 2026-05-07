@@ -1,0 +1,1406 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Speaking App</title>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800&family=DM+Sans:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" rel="stylesheet">
+    <style>
+        *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+        :root {
+            --primary: #4f46e5;
+            --primary-light: #818cf8;
+            --primary-dark: #3730a3;
+            --accent: #06b6d4;
+            --accent2: #f59e0b;
+            --success: #10b981;
+            --danger: #ef4444;
+            --bg: #f8f7ff;
+            --surface: #ffffff;
+            --surface2: #f1f0fe;
+            --text: #1e1b4b;
+            --text-soft: #6b7280;
+            --border: #e0e7ff;
+            --shadow: rgba(79,70,229,0.12);
+        }
+
+        html, body {
+            height: 100%;
+            width: 100%;
+            font-family: 'DM Sans', sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            overflow: hidden;
+        }
+
+        /* ── LAYOUT ── */
+        #app {
+            width: 100%;
+            height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: linear-gradient(135deg, #f8f7ff 0%, #ede9fe 50%, #e0f2fe 100%);
+        }
+
+        .card {
+            width: 100%;
+            max-width: 440px;
+            height: 100vh;
+            max-height: 720px;
+            background: var(--surface);
+            border-radius: 28px;
+            box-shadow: 0 20px 60px var(--shadow), 0 0 0 1px var(--border);
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+            position: relative;
+        }
+
+        /* ── SETUP SCREEN ── */
+        #setupScreen {
+            display: flex;
+            flex-direction: column;
+            height: 100%;
+            overflow-y: auto;
+        }
+
+        .setup-hero {
+            background: linear-gradient(150deg, var(--primary) 0%, var(--primary-dark) 60%, #1e1b4b 100%);
+            padding: 40px 28px 48px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .setup-hero::before {
+            content: '';
+            position: absolute;
+            top: -60px; right: -60px;
+            width: 200px; height: 200px;
+            border-radius: 50%;
+            background: rgba(255,255,255,0.06);
+        }
+        .setup-hero::after {
+            content: '';
+            position: absolute;
+            bottom: -40px; left: -40px;
+            width: 160px; height: 160px;
+            border-radius: 50%;
+            background: rgba(6,182,212,0.12);
+        }
+
+        .hero-icon {
+            width: 72px; height: 72px;
+            background: rgba(255,255,255,0.15);
+            border: 2px solid rgba(255,255,255,0.25);
+            border-radius: 22px;
+            display: flex; align-items: center; justify-content: center;
+            margin-bottom: 16px;
+            backdrop-filter: blur(10px);
+            position: relative; z-index: 1;
+        }
+
+        .hero-icon i { font-size: 32px; color: white; }
+
+        .setup-hero h1 {
+            font-family: 'Outfit', sans-serif;
+            font-size: 26px; font-weight: 800;
+            color: white;
+            position: relative; z-index: 1;
+        }
+
+        .setup-hero p {
+            font-size: 13px; color: rgba(255,255,255,0.7);
+            margin-top: 4px;
+            position: relative; z-index: 1;
+        }
+
+        .badge-row {
+            display: flex; gap: 8px; margin-top: 16px;
+            position: relative; z-index: 1;
+        }
+
+        .badge {
+            background: rgba(255,255,255,0.15);
+            border: 1px solid rgba(255,255,255,0.2);
+            border-radius: 20px;
+            padding: 4px 12px;
+            font-size: 11px; font-weight: 600;
+            color: rgba(255,255,255,0.9);
+            display: flex; align-items: center; gap: 5px;
+        }
+
+        .setup-body {
+            flex: 1;
+            padding: 28px 24px 0;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        .field-label {
+            font-size: 12px; font-weight: 600;
+            color: var(--text-soft);
+            text-transform: uppercase;
+            letter-spacing: 0.06em;
+            margin-bottom: 8px;
+            display: flex; align-items: center; gap: 6px;
+        }
+
+        .field-label i { color: var(--primary); font-size: 11px; }
+
+        input, select {
+            width: 100%;
+            padding: 13px 16px;
+            border: 2px solid var(--border);
+            border-radius: 14px;
+            font-family: 'DM Sans', sans-serif;
+            font-size: 14px;
+            color: var(--text);
+            background: var(--surface);
+            transition: border-color .2s, box-shadow .2s;
+            outline: none;
+            -webkit-appearance: none;
+        }
+
+        input:focus, select:focus {
+            border-color: var(--primary);
+            box-shadow: 0 0 0 4px rgba(79,70,229,0.1);
+        }
+
+        .level-cards {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 8px;
+        }
+
+        .level-card {
+            border: 2px solid var(--border);
+            border-radius: 14px;
+            padding: 12px 8px;
+            text-align: center;
+            cursor: pointer;
+            transition: all .2s;
+            background: var(--surface);
+        }
+
+        .level-card:hover { border-color: var(--primary-light); background: var(--surface2); }
+
+        .level-card.active {
+            border-color: var(--primary);
+            background: var(--surface2);
+            box-shadow: 0 0 0 3px rgba(79,70,229,0.1);
+        }
+
+        .level-card .emoji { font-size: 22px; display: block; margin-bottom: 4px; }
+        .level-card .lname { font-size: 12px; font-weight: 700; color: var(--text); }
+        .level-card .lcode { font-size: 10px; color: var(--text-soft); }
+
+        .topic-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 8px;
+        }
+
+        .topic-chip {
+            border: 2px solid var(--border);
+            border-radius: 12px;
+            padding: 10px 12px;
+            cursor: pointer;
+            transition: all .2s;
+            display: flex; align-items: center; gap: 8px;
+            background: var(--surface);
+        }
+
+        .topic-chip:hover { border-color: var(--primary-light); background: var(--surface2); }
+        .topic-chip.active { border-color: var(--primary); background: var(--surface2); }
+        .topic-chip .t-icon { font-size: 18px; }
+        .topic-chip .t-name { font-size: 12px; font-weight: 600; color: var(--text); line-height: 1.3; }
+
+        .setup-footer {
+            padding: 20px 24px 28px;
+            background: var(--surface);
+        }
+
+        .start-btn {
+            width: 100%;
+            padding: 16px;
+            background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+            color: white;
+            border: none;
+            border-radius: 16px;
+            font-family: 'Outfit', sans-serif;
+            font-size: 16px; font-weight: 700;
+            cursor: pointer;
+            display: flex; align-items: center; justify-content: center; gap: 10px;
+            box-shadow: 0 8px 24px rgba(79,70,229,0.35);
+            transition: all .2s;
+        }
+
+        .start-btn:hover { transform: translateY(-2px); box-shadow: 0 12px 32px rgba(79,70,229,0.4); }
+        .start-btn:active { transform: translateY(0); }
+
+        /* ── CHAT SCREEN ── */
+        #chatScreen {
+            display: none;
+            flex-direction: column;
+            height: 100%;
+        }
+
+        .chat-header {
+            background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+            padding: 16px 16px 16px;
+            display: flex; align-items: center; gap: 12px;
+            flex-shrink: 0;
+        }
+
+        .back-btn {
+            width: 38px; height: 38px;
+            background: rgba(255,255,255,0.15);
+            border: none; border-radius: 12px;
+            color: white; font-size: 14px;
+            cursor: pointer;
+            display: flex; align-items: center; justify-content: center;
+            flex-shrink: 0;
+            transition: background .2s;
+        }
+        .back-btn:hover { background: rgba(255,255,255,0.25); }
+
+        .ai-avatar {
+            width: 40px; height: 40px;
+            background: rgba(255,255,255,0.2);
+            border: 2px solid rgba(255,255,255,0.3);
+            border-radius: 14px;
+            display: flex; align-items: center; justify-content: center;
+            flex-shrink: 0;
+        }
+        .ai-avatar i { color: white; font-size: 16px; }
+
+        .header-info { flex: 1; }
+        .header-info h2 { font-family: 'Outfit', sans-serif; font-size: 15px; font-weight: 700; color: white; }
+        .header-info p { font-size: 11px; color: rgba(255,255,255,0.7); margin-top: 1px; }
+
+        .status-dot {
+            width: 8px; height: 8px;
+            background: var(--success);
+            border-radius: 50%;
+            display: inline-block;
+            margin-right: 4px;
+            box-shadow: 0 0 0 2px rgba(16,185,129,0.3);
+        }
+
+        /* Score/Progress bar */
+        .progress-bar {
+            background: rgba(255,255,255,0.1);
+            height: 3px;
+            border-radius: 2px;
+            margin: 0 16px;
+            flex-shrink: 0;
+        }
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, var(--accent), var(--primary-light));
+            border-radius: 2px;
+            width: 0%;
+            transition: width 1s ease;
+        }
+
+        /* STATS BAR */
+        .stats-bar {
+            display: flex;
+            align-items: center;
+            justify-content: space-around;
+            padding: 10px 16px;
+            background: white;
+            border-bottom: 1px solid var(--border);
+            flex-shrink: 0;
+        }
+
+        .stat-item {
+            display: flex; flex-direction: column; align-items: center;
+            gap: 1px;
+        }
+
+        .stat-num {
+            font-family: 'Outfit', sans-serif;
+            font-size: 18px; font-weight: 800;
+            color: var(--primary);
+        }
+
+        .stat-label {
+            font-size: 9px; font-weight: 600;
+            color: var(--text-soft);
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+
+        .stat-divider {
+            width: 1px; height: 28px;
+            background: var(--border);
+        }
+
+        /* CHAT BOX */
+        #chatBox {
+            flex: 1;
+            padding: 16px;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            background: var(--bg);
+            scroll-behavior: smooth;
+        }
+
+        #chatBox::-webkit-scrollbar { width: 4px; }
+        #chatBox::-webkit-scrollbar-thumb { background: var(--border); border-radius: 4px; }
+
+        /* DATE SEPARATOR */
+        .date-sep {
+            text-align: center;
+            font-size: 11px; font-weight: 600;
+            color: var(--text-soft);
+            display: flex; align-items: center; gap: 8px;
+            margin: 4px 0;
+        }
+        .date-sep::before, .date-sep::after {
+            content: '';
+            flex: 1;
+            height: 1px;
+            background: var(--border);
+        }
+
+        /* MESSAGE BUBBLES */
+        .msg-row {
+            display: flex;
+            align-items: flex-end;
+            gap: 8px;
+            animation: fadeUp .3s ease;
+        }
+
+        @keyframes fadeUp {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .msg-row.user { flex-direction: row-reverse; }
+
+        .avatar-sm {
+            width: 32px; height: 32px;
+            border-radius: 12px;
+            display: flex; align-items: center; justify-content: center;
+            flex-shrink: 0;
+            font-size: 13px;
+        }
+
+        .avatar-sm.ai { background: linear-gradient(135deg, var(--primary), var(--accent)); color: white; }
+        .avatar-sm.user-av { background: linear-gradient(135deg, var(--accent2), #f97316); color: white; }
+
+        .bubble {
+            max-width: 78%;
+            padding: 12px 14px;
+            border-radius: 18px;
+            font-size: 13.5px;
+            line-height: 1.55;
+            position: relative;
+        }
+
+        .bubble.ai {
+            background: white;
+            color: var(--text);
+            border-radius: 18px 18px 18px 4px;
+            box-shadow: 0 2px 12px rgba(0,0,0,0.06);
+            border: 1px solid var(--border);
+        }
+
+        .bubble.user {
+            background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+            color: white;
+            border-radius: 18px 18px 4px 18px;
+            box-shadow: 0 4px 16px rgba(79,70,229,0.3);
+        }
+
+        .bubble.ai.speaking {
+            border-color: var(--primary);
+            box-shadow: 0 4px 20px rgba(79,70,229,0.2), 0 0 0 2px rgba(79,70,229,0.15);
+        }
+
+        /* FEEDBACK BLOCK */
+        .feedback-toggle {
+            margin-top: 10px;
+            padding-top: 10px;
+            border-top: 1px solid var(--border);
+        }
+
+        .feedback-btn {
+            background: none; border: none;
+            font-family: 'DM Sans', sans-serif;
+            font-size: 12px; font-weight: 600;
+            color: var(--primary);
+            cursor: pointer;
+            display: flex; align-items: center; gap: 6px;
+            width: 100%;
+            padding: 0;
+        }
+
+        .feedback-btn:hover { color: var(--primary-dark); }
+        .feedback-btn .chevron { margin-left: auto; font-size: 10px; transition: transform .2s; }
+        .feedback-btn.open .chevron { transform: rotate(180deg); }
+
+        .feedback-content {
+            display: none;
+            margin-top: 10px;
+            background: linear-gradient(135deg, #f0f0ff, #e8f4ff);
+            border: 1px solid #c7d2fe;
+            border-radius: 12px;
+            padding: 12px;
+            gap: 10px;
+        }
+
+        .feedback-content.visible { display: flex; flex-direction: column; }
+
+        .fb-row { display: flex; flex-direction: column; gap: 4px; }
+
+        .fb-tag {
+            font-size: 10px; font-weight: 700;
+            text-transform: uppercase; letter-spacing: 0.07em;
+            display: flex; align-items: center; gap: 4px;
+        }
+
+        .fb-tag.corrected { color: var(--success); }
+        .fb-tag.tip { color: var(--accent2); }
+
+        .fb-text {
+            font-size: 12px;
+            color: var(--text);
+            background: white;
+            padding: 8px 10px;
+            border-radius: 8px;
+            border: 1px solid #e0e7ff;
+            font-style: italic;
+        }
+
+        /* TYPING INDICATOR */
+        #typingIndicator {
+            display: none;
+            padding: 0 16px 8px;
+            background: var(--bg);
+            align-items: center;
+            gap: 8px;
+        }
+
+        .typing-bubble {
+            background: white;
+            border: 1px solid var(--border);
+            border-radius: 18px 18px 18px 4px;
+            padding: 12px 16px;
+            display: flex; gap: 4px; align-items: center;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+        }
+
+        .dot {
+            width: 7px; height: 7px;
+            background: var(--primary-light);
+            border-radius: 50%;
+            animation: bounce 1.4s infinite ease-in-out;
+        }
+        .dot:nth-child(2) { animation-delay: .16s; }
+        .dot:nth-child(3) { animation-delay: .32s; }
+
+        @keyframes bounce {
+            0%, 60%, 100% { transform: translateY(0); }
+            30% { transform: translateY(-6px); }
+        }
+
+        /* FOOTER */
+        .chat-footer {
+            background: white;
+            padding: 14px 20px 20px;
+            border-top: 1px solid var(--border);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 10px;
+            flex-shrink: 0;
+        }
+
+        #interimText {
+            font-size: 13px;
+            color: var(--primary);
+            font-style: italic;
+            min-height: 20px;
+            text-align: center;
+            max-width: 100%;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+
+        .mic-wrap {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 8px;
+        }
+
+        #micBtn {
+            width: 68px; height: 68px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+            border: none;
+            color: white; font-size: 24px;
+            cursor: pointer;
+            display: flex; align-items: center; justify-content: center;
+            box-shadow: 0 8px 24px rgba(79,70,229,0.4);
+            transition: all .2s;
+            position: relative;
+        }
+
+        #micBtn:hover { transform: scale(1.05); }
+        #micBtn:active { transform: scale(0.95); }
+
+        #micBtn.listening {
+            background: linear-gradient(135deg, var(--danger), #b91c1c);
+            box-shadow: 0 8px 24px rgba(239,68,68,0.5);
+            animation: pulse 1.5s infinite;
+        }
+
+        #micBtn.disabled {
+            opacity: 0.45;
+            cursor: not-allowed;
+            transform: none !important;
+        }
+
+        #micBtn.ai-speaking {
+            background: linear-gradient(135deg, var(--accent), #0891b2);
+            box-shadow: 0 8px 24px rgba(6,182,212,0.4);
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { box-shadow: 0 8px 24px rgba(79,70,229,0.4); }
+            50% { box-shadow: 0 8px 32px rgba(79,70,229,0.7), 0 0 0 12px rgba(79,70,229,0.08); }
+        }
+
+        #micStatus {
+            font-size: 12px; font-weight: 600;
+            color: var(--text-soft);
+        }
+
+        /* HINT ROW */
+        .hint-row {
+            display: flex; gap: 6px;
+        }
+
+        .hint-chip {
+            font-size: 11px; font-weight: 600;
+            background: var(--surface2);
+            border: 1px solid var(--border);
+            color: var(--primary);
+            border-radius: 8px;
+            padding: 4px 10px;
+            cursor: pointer;
+            transition: all .15s;
+        }
+        .hint-chip:hover { background: var(--primary); color: white; border-color: var(--primary); }
+
+        /* TOAST */
+        #toast {
+            position: absolute;
+            top: 80px;
+            left: 50%; transform: translateX(-50%);
+            background: #1e1b4b;
+            color: white;
+            font-size: 13px; font-weight: 500;
+            padding: 12px 20px;
+            border-radius: 16px;
+            box-shadow: 0 8px 32px rgba(0,0,0,0.25);
+            opacity: 0;
+            pointer-events: none;
+            z-index: 100;
+            transition: opacity .3s;
+            width: 85%;
+            text-align: center;
+            max-width: 340px;
+            border: 1px solid rgba(255,255,255,0.1);
+        }
+
+        #toast.show { opacity: 1; }
+
+        /* SCORE POP */
+        .score-pop {
+            position: absolute;
+            font-family: 'Outfit', sans-serif;
+            font-size: 22px; font-weight: 800;
+            color: var(--success);
+            pointer-events: none;
+            animation: scorePop 1.2s forwards;
+            z-index: 50;
+            top: 50%;
+            right: 20px;
+        }
+        @keyframes scorePop {
+            0% { opacity: 0; transform: translateY(0) scale(.8); }
+            30% { opacity: 1; transform: translateY(-20px) scale(1.2); }
+            70% { opacity: 1; transform: translateY(-40px) scale(1); }
+            100% { opacity: 0; transform: translateY(-60px) scale(0.8); }
+        }
+
+        /* API KEY SCREEN */
+        #apiScreen {
+            display: none;
+            position: absolute;
+            inset: 0;
+            background: white;
+            z-index: 50;
+            flex-direction: column;
+            padding: 32px 24px;
+            gap: 20px;
+        }
+
+        .api-icon {
+            width: 60px; height: 60px;
+            background: var(--surface2);
+            border-radius: 18px;
+            display: flex; align-items: center; justify-content: center;
+            font-size: 28px;
+        }
+
+        .api-title {
+            font-family: 'Outfit', sans-serif;
+            font-size: 22px; font-weight: 800;
+            color: var(--text);
+        }
+
+        .api-desc {
+            font-size: 13px;
+            color: var(--text-soft);
+            line-height: 1.6;
+        }
+
+        .api-steps {
+            background: var(--surface2);
+            border-radius: 14px;
+            padding: 16px;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .api-step {
+            display: flex; gap: 10px; align-items: flex-start;
+        }
+
+        .step-num {
+            width: 22px; height: 22px;
+            background: var(--primary);
+            color: white;
+            border-radius: 50%;
+            font-size: 11px; font-weight: 700;
+            display: flex; align-items: center; justify-content: center;
+            flex-shrink: 0;
+            margin-top: 1px;
+        }
+
+        .step-text { font-size: 12px; color: var(--text); line-height: 1.5; }
+        .step-text a { color: var(--primary); font-weight: 600; }
+
+        .api-input-wrap {
+            position: relative;
+        }
+
+        .api-input-wrap input {
+            padding-right: 44px;
+            font-family: monospace;
+            font-size: 12px;
+        }
+
+        .toggle-key-btn {
+            position: absolute;
+            right: 12px; top: 50%; transform: translateY(-50%);
+            background: none; border: none;
+            color: var(--text-soft);
+            cursor: pointer; font-size: 14px;
+        }
+
+        .save-api-btn {
+            width: 100%;
+            padding: 14px;
+            background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+            color: white; border: none;
+            border-radius: 14px;
+            font-family: 'Outfit', sans-serif;
+            font-size: 15px; font-weight: 700;
+            cursor: pointer;
+            box-shadow: 0 6px 20px rgba(79,70,229,0.3);
+            transition: all .2s;
+        }
+        .save-api-btn:hover { transform: translateY(-1px); }
+
+        /* Empty state */
+        .empty-chat {
+            display: flex; flex-direction: column; align-items: center;
+            justify-content: center;
+            flex: 1;
+            gap: 8px;
+            color: var(--text-soft);
+            padding: 20px;
+            text-align: center;
+        }
+        .empty-chat .ec-icon { font-size: 40px; margin-bottom: 4px; opacity: .5; }
+        .empty-chat p { font-size: 13px; }
+
+        /* Scrollbar for setup */
+        #setupScreen::-webkit-scrollbar { width: 4px; }
+        #setupScreen::-webkit-scrollbar-thumb { background: var(--border); border-radius: 4px; }
+    </style>
+</head>
+<body>
+<div id="app">
+<div class="card">
+
+    <!-- ═══════════════ API KEY SCREEN ═══════════════ -->
+    <div id="apiScreen">
+        <div class="api-icon">🔑</div>
+        <div>
+            <div class="api-title">Gemini API Anahtarı</div>
+            <p class="api-desc">Uygulamayı kullanmak için ücretsiz bir Gemini API anahtarı gereklidir. Anahtar yalnızca tarayıcınızda saklanır.</p>
+        </div>
+        <div class="api-steps">
+            <div class="api-step">
+                <div class="step-num">1</div>
+                <div class="step-text"><a href="https://aistudio.google.com/apikey" target="_blank">aistudio.google.com/apikey</a> adresine gidin</div>
+            </div>
+            <div class="api-step">
+                <div class="step-num">2</div>
+                <div class="step-text">"Create API Key" butonuna tıklayın</div>
+            </div>
+            <div class="api-step">
+                <div class="step-num">3</div>
+                <div class="step-text">Oluşturulan anahtarı kopyalayın ve aşağıya yapıştırın</div>
+            </div>
+        </div>
+        <div>
+            <div class="field-label"><i class="fas fa-key"></i> API Anahtarınız</div>
+            <div class="api-input-wrap">
+                <input type="password" id="apiKeyInput" placeholder="AIzaSy...">
+                <button class="toggle-key-btn" onclick="toggleApiVisibility()"><i class="fas fa-eye" id="eyeIcon"></i></button>
+            </div>
+        </div>
+        <button class="save-api-btn" onclick="saveApiKey()">
+            <i class="fas fa-check mr-2"></i> Kaydet ve Devam Et
+        </button>
+        <p style="font-size:11px; color:var(--text-soft); text-align:center;">API anahtarınız sadece tarayıcınızda localStorage'a kaydedilir. Hiçbir sunucuya gönderilmez.</p>
+    </div>
+
+    <!-- ═══════════════ SETUP SCREEN ═══════════════ -->
+    <div id="setupScreen">
+        <div class="setup-hero">
+            <div class="hero-icon"><i class="fas fa-microphone-lines"></i></div>
+            <h1>Speaking App</h1>
+            <p>Yapay Zeka ile İngilizce Konuşma Pratiği</p>
+            <div class="badge-row">
+                <div class="badge"><i class="fas fa-bolt"></i> AI Powered</div>
+                <div class="badge"><i class="fas fa-chart-line"></i> Feedback</div>
+                <div class="badge"><i class="fas fa-volume-high"></i> TTS</div>
+            </div>
+        </div>
+
+        <div class="setup-body">
+            <!-- İsim -->
+            <div>
+                <div class="field-label"><i class="fas fa-user"></i> Adınız</div>
+                <input type="text" id="setupName" placeholder="İsminizi girin...">
+            </div>
+
+            <!-- Seviye -->
+            <div>
+                <div class="field-label"><i class="fas fa-signal"></i> Seviyeniz</div>
+                <div class="level-cards">
+                    <div class="level-card" data-level="Beginner" onclick="selectLevel(this)">
+                        <span class="emoji">🌱</span>
+                        <div class="lname">Başlangıç</div>
+                        <div class="lcode">A1–A2</div>
+                    </div>
+                    <div class="level-card active" data-level="Intermediate" onclick="selectLevel(this)">
+                        <span class="emoji">🌿</span>
+                        <div class="lname">Orta</div>
+                        <div class="lcode">B1–B2</div>
+                    </div>
+                    <div class="level-card" data-level="Advanced" onclick="selectLevel(this)">
+                        <span class="emoji">🌳</span>
+                        <div class="lname">İleri</div>
+                        <div class="lcode">C1–C2</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Konu -->
+            <div>
+                <div class="field-label"><i class="fas fa-comments"></i> Konu</div>
+                <div class="topic-grid" id="topicGrid">
+                    <div class="topic-chip active" data-topic="Daily Life and Routines" onclick="selectTopic(this)">
+                        <span class="t-icon">☀️</span><span class="t-name">Günlük Yaşam</span>
+                    </div>
+                    <div class="topic-chip" data-topic="Travel and Holidays" onclick="selectTopic(this)">
+                        <span class="t-icon">✈️</span><span class="t-name">Seyahat</span>
+                    </div>
+                    <div class="topic-chip" data-topic="Job Interview" onclick="selectTopic(this)">
+                        <span class="t-icon">💼</span><span class="t-name">İş Görüşmesi</span>
+                    </div>
+                    <div class="topic-chip" data-topic="Food and Restaurants" onclick="selectTopic(this)">
+                        <span class="t-icon">🍽️</span><span class="t-name">Yemek</span>
+                    </div>
+                    <div class="topic-chip" data-topic="Technology and Future" onclick="selectTopic(this)">
+                        <span class="t-icon">🤖</span><span class="t-name">Teknoloji</span>
+                    </div>
+                    <div class="topic-chip" data-topic="Hobbies and Free Time" onclick="selectTopic(this)">
+                        <span class="t-icon">🎨</span><span class="t-name">Hobiler</span>
+                    </div>
+                    <div class="topic-chip" data-topic="Health and Sports" onclick="selectTopic(this)">
+                        <span class="t-icon">🏃</span><span class="t-name">Sağlık & Spor</span>
+                    </div>
+                    <div class="topic-chip" data-topic="Random Casual Chat" onclick="selectTopic(this)">
+                        <span class="t-icon">💬</span><span class="t-name">Serbest</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="setup-footer">
+            <button class="start-btn" onclick="startChat()">
+                <i class="fas fa-play"></i> Pratiğe Başla
+            </button>
+        </div>
+    </div>
+
+    <!-- ═══════════════ CHAT SCREEN ═══════════════ -->
+    <div id="chatScreen">
+        <div class="chat-header">
+            <button class="back-btn" onclick="goBack()"><i class="fas fa-arrow-left"></i></button>
+            <div class="ai-avatar"><i class="fas fa-robot"></i></div>
+            <div class="header-info">
+                <h2>AI Konuşma Arkadaşı</h2>
+                <p id="chatHeaderSub"><span class="status-dot"></span>Hazır</p>
+            </div>
+            <button class="back-btn" onclick="showApiScreen()" title="API Ayarları" style="margin-left:auto;">
+                <i class="fas fa-key"></i>
+            </button>
+        </div>
+
+        <div class="progress-bar"><div class="progress-fill" id="progressFill"></div></div>
+
+        <div class="stats-bar">
+            <div class="stat-item">
+                <div class="stat-num" id="statTurns">0</div>
+                <div class="stat-label">Tur</div>
+            </div>
+            <div class="stat-divider"></div>
+            <div class="stat-item">
+                <div class="stat-num" id="statWords">0</div>
+                <div class="stat-label">Kelime</div>
+            </div>
+            <div class="stat-divider"></div>
+            <div class="stat-item">
+                <div class="stat-num" id="statFeedback">0</div>
+                <div class="stat-label">Düzeltme</div>
+            </div>
+            <div class="stat-divider"></div>
+            <div class="stat-item">
+                <div class="stat-num" id="statScore">0</div>
+                <div class="stat-label">Puan</div>
+            </div>
+        </div>
+
+        <main id="chatBox"></main>
+
+        <div id="typingIndicator">
+            <div class="avatar-sm ai"><i class="fas fa-robot"></i></div>
+            <div class="typing-bubble">
+                <div class="dot"></div>
+                <div class="dot"></div>
+                <div class="dot"></div>
+            </div>
+        </div>
+
+        <div class="chat-footer">
+            <div id="interimText"></div>
+            <div class="mic-wrap">
+                <button id="micBtn" onclick="toggleListening()">
+                    <i class="fas fa-microphone" id="micIcon"></i>
+                </button>
+                <div id="micStatus">Konuşmak için dokun</div>
+            </div>
+        </div>
+    </div>
+
+    <div id="toast"></div>
+</div>
+</div>
+
+<script>
+// ─── STATE ───────────────────────────────────────────────
+let chatHistory = [];
+let isListening = false;
+let recognition = null;
+let isSpeechSupported = false;
+let currentLevel = 'Intermediate';
+let currentTopic = 'Daily Life and Routines';
+let currentUserName = '';
+let activeAiBubble = null;
+let finalTranscriptAcc = '';
+let statTurns = 0, statWords = 0, statFeedback = 0, statScore = 0;
+
+// ─── DOM ─────────────────────────────────────────────────
+const setupScreen = document.getElementById('setupScreen');
+const chatScreen  = document.getElementById('chatScreen');
+const apiScreen   = document.getElementById('apiScreen');
+const micBtn      = document.getElementById('micBtn');
+const micStatus   = document.getElementById('micStatus');
+const micIcon     = document.getElementById('micIcon');
+const chatBox     = document.getElementById('chatBox');
+const interimText = document.getElementById('interimText');
+const typingIndicator = document.getElementById('typingIndicator');
+const toast       = document.getElementById('toast');
+const progressFill = document.getElementById('progressFill');
+
+// ─── INIT ─────────────────────────────────────────────────
+window.addEventListener('load', () => {
+    const savedName  = localStorage.getItem('userName');
+    const savedLevel = localStorage.getItem('englishLevel');
+    const savedTopic = localStorage.getItem('topic');
+    if (savedName)  document.getElementById('setupName').value = savedName;
+    if (savedLevel) {
+        currentLevel = savedLevel;
+        document.querySelectorAll('.level-card').forEach(c => {
+            c.classList.toggle('active', c.dataset.level === savedLevel);
+        });
+    }
+    if (savedTopic) {
+        currentTopic = savedTopic;
+        document.querySelectorAll('.topic-chip').forEach(c => {
+            c.classList.toggle('active', c.dataset.topic === savedTopic);
+        });
+    }
+    initSpeechRecognition();
+    const apiKey = localStorage.getItem('geminiApiKey');
+    if (!apiKey) {
+        setupScreen.style.display = 'none';
+        apiScreen.style.display = 'flex';
+    }
+});
+
+// ─── LEVEL / TOPIC SELECT ─────────────────────────────────
+function selectLevel(el) {
+    document.querySelectorAll('.level-card').forEach(c => c.classList.remove('active'));
+    el.classList.add('active');
+    currentLevel = el.dataset.level;
+}
+function selectTopic(el) {
+    document.querySelectorAll('.topic-chip').forEach(c => c.classList.remove('active'));
+    el.classList.add('active');
+    currentTopic = el.dataset.topic;
+}
+
+// ─── API KEY ──────────────────────────────────────────────
+function toggleApiVisibility() {
+    const inp = document.getElementById('apiKeyInput');
+    const icon = document.getElementById('eyeIcon');
+    if (inp.type === 'password') { inp.type = 'text'; icon.className = 'fas fa-eye-slash'; }
+    else { inp.type = 'password'; icon.className = 'fas fa-eye'; }
+}
+function saveApiKey() {
+    const key = document.getElementById('apiKeyInput').value.trim();
+    if (!key || !key.startsWith('AIza')) { showToast('⚠️ Geçerli bir API anahtarı girin.'); return; }
+    localStorage.setItem('geminiApiKey', key);
+    apiScreen.style.display = 'none';
+    setupScreen.style.display = 'flex';
+}
+function showApiScreen() {
+    const saved = localStorage.getItem('geminiApiKey') || '';
+    document.getElementById('apiKeyInput').value = saved;
+    apiScreen.style.display = 'flex';
+}
+
+// ─── TOAST ────────────────────────────────────────────────
+let toastTimer;
+function showToast(msg, dur = 5000) {
+    clearTimeout(toastTimer);
+    toast.innerHTML = msg;
+    toast.classList.add('show');
+    toastTimer = setTimeout(() => toast.classList.remove('show'), dur);
+}
+
+// ─── STATS ────────────────────────────────────────────────
+function updateStats({ turns=0, words=0, feedback=0, score=0 } = {}) {
+    statTurns    += turns;
+    statWords    += words;
+    statFeedback += feedback;
+    statScore    += score;
+    document.getElementById('statTurns').textContent    = statTurns;
+    document.getElementById('statWords').textContent    = statWords;
+    document.getElementById('statFeedback').textContent = statFeedback;
+    document.getElementById('statScore').textContent    = statScore;
+    progressFill.style.width = Math.min(statTurns * 5, 100) + '%';
+    if (score > 0) showScorePop('+' + score);
+}
+
+function showScorePop(text) {
+    const el = document.createElement('div');
+    el.className = 'score-pop';
+    el.textContent = text;
+    document.querySelector('.card').appendChild(el);
+    setTimeout(() => el.remove(), 1200);
+}
+
+// ─── SCROLL ───────────────────────────────────────────────
+function scrollToBottom() {
+    setTimeout(() => { chatBox.scrollTop = chatBox.scrollHeight; }, 50);
+}
+
+// ─── ADD MESSAGE ──────────────────────────────────────────
+function addMessageToUI(text, isUser = false) {
+    const row = document.createElement('div');
+    row.className = 'msg-row' + (isUser ? ' user' : '');
+
+    const av = document.createElement('div');
+    av.className = 'avatar-sm ' + (isUser ? 'user-av' : 'ai');
+    av.innerHTML = isUser ? '<i class="fas fa-user"></i>' : '<i class="fas fa-robot"></i>';
+
+    let cleanText = text;
+    let correctedPart = '', tipPart = '', hasFeedback = false;
+
+    if (!isUser) {
+        const m = text.match(/\[(?:Feedback|Correction):\s*([\s\S]*?)\]/i)
+                || text.match(/\*(?:Feedback|Correction):\s*([\s\S]*?)\*/i);
+        if (m) {
+            hasFeedback = true;
+            const full = m[1].trim();
+            cleanText = text.replace(m[0], '').trim();
+            if (full.includes('| Tip:')) {
+                const p = full.split('| Tip:');
+                correctedPart = p[0].replace(/Corrected:\s*/i,'').trim();
+                tipPart = p[1].trim();
+            } else if (full.includes('Tip:')) {
+                const p = full.split('Tip:');
+                correctedPart = p[0].replace(/Corrected:\s*/i,'').trim();
+                tipPart = p[1].trim();
+            } else {
+                correctedPart = full.replace(/Corrected:\s*/i,'').trim();
+            }
+        }
+    }
+
+    let formatted = cleanText
+        .replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>')
+        .replace(/\*(.*?)\*/g, '<em>$1</em>');
+
+    const bubble = document.createElement('div');
+    bubble.className = 'bubble ' + (isUser ? 'user' : 'ai');
+    bubble.innerHTML = formatted;
+
+    if (!isUser && hasFeedback) {
+        const fbBlock = document.createElement('div');
+        fbBlock.className = 'feedback-toggle';
+
+        const fbBtn = document.createElement('button');
+        fbBtn.className = 'feedback-btn';
+        fbBtn.innerHTML = '<i class="fas fa-wand-magic-sparkles"></i> Dil Geri Bildirimi <i class="fas fa-chevron-down chevron"></i>';
+
+        const fbContent = document.createElement('div');
+        fbContent.className = 'feedback-content';
+
+        let innerHTML = `
+            <div class="fb-row">
+                <div class="fb-tag corrected"><i class="fas fa-check-circle"></i> Daha iyi ifade</div>
+                <div class="fb-text">${correctedPart}</div>
+            </div>`;
+        if (tipPart) {
+            innerHTML += `
+            <div class="fb-row">
+                <div class="fb-tag tip"><i class="fas fa-lightbulb"></i> İpucu</div>
+                <div class="fb-text">${tipPart}</div>
+            </div>`;
+        }
+        fbContent.innerHTML = innerHTML;
+
+        fbBtn.addEventListener('click', () => {
+            const open = fbContent.classList.toggle('visible');
+            fbBtn.classList.toggle('open', open);
+            scrollToBottom();
+        });
+
+        fbBlock.appendChild(fbBtn);
+        fbBlock.appendChild(fbContent);
+        bubble.appendChild(fbBlock);
+
+        updateStats({ feedback: 1, score: 2 });
+    }
+
+    row.appendChild(av);
+    row.appendChild(bubble);
+    chatBox.appendChild(row);
+    scrollToBottom();
+
+    return { element: !isUser ? bubble : null, cleanText };
+}
+
+function setTypingStatus(on) {
+    typingIndicator.style.display = on ? 'flex' : 'none';
+    if (on) scrollToBottom();
+    document.getElementById('chatHeaderSub').innerHTML = on
+        ? '<span class="status-dot"></span>Yazıyor...'
+        : '<span class="status-dot"></span>Hazır';
+}
+
+// ─── NAVIGATION ───────────────────────────────────────────
+function startChat() {
+    const name = document.getElementById('setupName').value.trim();
+    if (!name) { showToast('⚠️ Lütfen isminizi girin.'); return; }
+    currentUserName = name;
+
+    const apiKey = localStorage.getItem('geminiApiKey');
+    if (!apiKey) { showApiScreen(); return; }
+
+    localStorage.setItem('userName', name);
+    localStorage.setItem('englishLevel', currentLevel);
+    localStorage.setItem('topic', currentTopic);
+
+    statTurns = statWords = statFeedback = statScore = 0;
+    updateStats();
+
+    setupScreen.style.display = 'none';
+    chatScreen.style.display = 'flex';
+    chatBox.innerHTML = '';
+    chatHistory = [];
+
+    // Date separator
+    const sep = document.createElement('div');
+    sep.className = 'date-sep';
+    sep.textContent = new Date().toLocaleDateString('tr-TR', { day:'numeric', month:'long', year:'numeric' });
+    chatBox.appendChild(sep);
+
+    const topicEl = document.querySelector('.topic-chip.active');
+    const topicName = topicEl ? topicEl.querySelector('.t-name').textContent : currentTopic;
+    document.getElementById('chatHeaderSub').innerHTML = `<span class="status-dot"></span>${topicName} · ${currentLevel}`;
+
+    startAiConversation();
+}
+
+function goBack() {
+    window.speechSynthesis.cancel();
+    if (isListening && recognition) recognition.stop();
+    chatScreen.style.display = 'none';
+    setupScreen.style.display = 'flex';
+}
+
+// ─── AI START ─────────────────────────────────────────────
+async function startAiConversation() {
+    setTypingStatus(true);
+    const initMsg = `Hi! My name is ${currentUserName}. Let's practice English. My level is ${currentLevel}. The topic is "${currentTopic}". Please start the conversation with a warm greeting, briefly introduce the topic in 1 sentence, then ask me the first question.`;
+    chatHistory.push({ role: 'user', parts: [{ text: initMsg }] });
+
+    try {
+        const aiResp = await fetchGeminiResponse();
+        setTypingStatus(false);
+        const r = addMessageToUI(aiResp, false);
+        chatHistory.push({ role: 'model', parts: [{ text: r.cleanText }] });
+        updateStats({ turns: 1, score: 5 });
+        speakText(r.cleanText, r.element);
+    } catch (e) {
+        setTypingStatus(false);
+        console.error(e);
+        showToast('❌ API hatası: ' + e.message + '<br><small>API anahtarınızı kontrol edin.</small>', 8000);
+    }
+}
+
+// ─── SPEECH RECOGNITION ───────────────────────────────────
+function initSpeechRecognition() {
+    window.SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+    if (!window.SpeechRecognition) {
+        showToast('⚠️ Tarayıcınız ses tanımayı desteklemiyor. Chrome veya Edge kullanın.');
+        return;
+    }
+    isSpeechSupported = true;
+    recognition = new window.SpeechRecognition();
+    recognition.continuous = true;
+    recognition.interimResults = true;
+    recognition.lang = 'en-US';
+
+    recognition.onstart = () => {
+        isListening = true;
+        finalTranscriptAcc = '';
+        micBtn.classList.add('listening');
+        micIcon.className = 'fas fa-stop';
+        micStatus.textContent = 'Dinleniyor... Durdurmak için dokun';
+        interimText.textContent = '';
+    };
+
+    recognition.onresult = (e) => {
+        let interim = '', newFinal = '';
+        for (let i = e.resultIndex; i < e.results.length; i++) {
+            if (e.results[i].isFinal) newFinal += e.results[i][0].transcript + ' ';
+            else interim += e.results[i][0].transcript;
+        }
+        finalTranscriptAcc += newFinal;
+        interimText.textContent = finalTranscriptAcc + interim;
+    };
+
+    recognition.onerror = (e) => {
+        stopListeningUI();
+        if (e.error === 'not-allowed') showToast('🎤 Mikrofon erişimi reddedildi.');
+        else if (e.error !== 'aborted') showToast('Sizi duyamadım, tekrar deneyin.');
+    };
+
+    recognition.onend = () => {
+        if (isListening) {
+            stopListeningUI();
+            const txt = finalTranscriptAcc.trim();
+            if (txt) handleUserInput(txt);
+            else interimText.textContent = '';
+        }
+    };
+}
+
+function toggleListening() {
+    if (!isSpeechSupported) return;
+    if (micBtn.classList.contains('ai-speaking')) {
+        window.speechSynthesis.cancel();
+        return;
+    }
+    if (isListening) {
+        recognition.stop();
+    } else {
+        window.speechSynthesis.cancel();
+        if (activeAiBubble) activeAiBubble.classList.remove('speaking');
+        try { recognition.start(); } catch(e) { console.error(e); }
+    }
+}
+
+function stopListeningUI() {
+    isListening = false;
+    micBtn.classList.remove('listening');
+    micIcon.className = 'fas fa-microphone';
+    micStatus.textContent = 'Konuşmak için dokun';
+    setTimeout(() => { interimText.textContent = ''; }, 800);
+}
+
+// ─── HANDLE USER INPUT ────────────────────────────────────
+async function handleUserInput(text) {
+    const words = text.trim().split(/\s+/).length;
+    addMessageToUI(text, true);
+    chatHistory.push({ role: 'user', parts: [{ text }] });
+    updateStats({ turns: 1, words, score: Math.min(words, 10) });
+    setTypingStatus(true);
+
+    try {
+        const aiResp = await fetchGeminiResponse();
+        setTypingStatus(false);
+        const r = addMessageToUI(aiResp, false);
+        chatHistory.push({ role: 'model', parts: [{ text: r.cleanText }] });
+        speakText(r.cleanText, r.element);
+    } catch (e) {
+        setTypingStatus(false);
+        showToast('❌ Bağlantı hatası: ' + e.message, 7000);
+    }
+}
+
+// ─── GEMINI API ───────────────────────────────────────────
+async function fetchGeminiResponse() {
+    const apiKey = localStorage.getItem('geminiApiKey') || '';
+
+    let levelGuide = '';
+    if (currentLevel === 'Beginner') {
+        levelGuide = 'Use very simple A1/A2 vocabulary. Keep sentences short and clear. Speak slowly conceptually. If the user makes a grammar mistake, add feedback at the END of your reply ONLY using this exact format: [Feedback: Corrected: <corrected sentence> | Tip: <brief explanation>]';
+    } else if (currentLevel === 'Intermediate') {
+        levelGuide = 'Use natural B1/B2 vocabulary with common expressions. If the user makes a grammar mistake, add feedback at the END of your reply ONLY using: [Feedback: Corrected: <corrected sentence> | Tip: <brief explanation>]';
+    } else {
+        levelGuide = 'Use sophisticated C1/C2 vocabulary. Engage deeply. If the user makes a mistake, add feedback at the END of your reply ONLY using: [Feedback: Corrected: <corrected sentence> | Tip: <brief explanation>]';
+    }
+
+    const systemInstruction = `You are an encouraging, friendly English speaking coach in a mobile speaking practice app.
+User's name: ${currentUserName}. Level: ${currentLevel}. Topic: ${currentTopic}.
+${levelGuide}
+RULES:
+1. Keep responses SHORT: 1-3 sentences only. This is spoken conversation, not an essay.
+2. NO bullet points, NO markdown, NO emojis in your main reply (your text will be spoken aloud by TTS).
+3. Always end with a follow-up question to keep conversation flowing.
+4. Be warm, encouraging, and supportive.
+5. If the user's reply is off-topic, gently steer back.`;
+
+    const modelName = 'gemini-2.0-flash-lite';
+    const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/${modelName}:generateContent?key=${apiKey}`;
+
+    const payload = {
+        contents: chatHistory,
+        systemInstruction: { parts: [{ text: systemInstruction }] },
+        generationConfig: { temperature: 0.75, maxOutputTokens: 256 }
+    };
+
+    const delays = [1000, 2000, 4000];
+    for (let i = 0; i <= delays.length; i++) {
+        try {
+            const res = await fetch(apiUrl, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(payload)
+            });
+            const data = await res.json();
+            if (!res.ok) {
+                const msg = data?.error?.message || `HTTP ${res.status}`;
+                if (i === delays.length) throw new Error(msg);
+                await new Promise(r => setTimeout(r, delays[i]));
+                continue;
+            }
+            const txt = data?.candidates?.[0]?.content?.parts?.[0]?.text;
+            if (!txt) throw new Error('Boş yanıt geldi.');
+            return txt;
+        } catch (err) {
+            if (i === delays.length) throw err;
+            await new Promise(r => setTimeout(r, delays[i]));
+        }
+    }
+}
+
+// ─── TTS ──────────────────────────────────────────────────
+function speakText(text, bubbleEl) {
+    window.speechSynthesis.cancel();
+    if (activeAiBubble) { activeAiBubble.classList.remove('speaking'); activeAiBubble = null; }
+
+    const clean = text.replace(/[*_[\]]/g, '');
+    const utt = new SpeechSynthesisUtterance(clean);
+
+    const voices = window.speechSynthesis.getVoices();
+    const voice = voices.find(v => v.lang === 'en-US' && v.name.toLowerCase().includes('google'))
+               || voices.find(v => v.lang === 'en-US')
+               || voices.find(v => v.lang.startsWith('en'));
+    if (voice) utt.voice = voice;
+    utt.lang = 'en-US';
+    utt.rate = currentLevel === 'Beginner' ? 0.82 : currentLevel === 'Advanced' ? 1.05 : 0.93;
+    utt.pitch = 1.05;
+
+    utt.onstart = () => {
+        micBtn.classList.add('ai-speaking');
+        micIcon.className = 'fas fa-volume-high';
+        micStatus.textContent = 'AI konuşuyor... (durdurmak için dokun)';
+        if (bubbleEl) { activeAiBubble = bubbleEl; bubbleEl.classList.add('speaking'); }
+    };
+
+    utt.onend = utt.onerror = () => {
+        micBtn.classList.remove('ai-speaking');
+        micIcon.className = 'fas fa-microphone';
+        micStatus.textContent = 'Konuşmak için dokun';
+        if (activeAiBubble) { activeAiBubble.classList.remove('speaking'); activeAiBubble = null; }
+    };
+
+    window.speechSynthesis.speak(utt);
+}
+
+if (typeof speechSynthesis !== 'undefined' && speechSynthesis.onvoiceschanged !== undefined) {
+    speechSynthesis.onvoiceschanged = () => window.speechSynthesis.getVoices();
+}
+</script>
+</body>
+</html>
